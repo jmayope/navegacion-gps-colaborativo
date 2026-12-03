@@ -19,7 +19,8 @@ export const COLLECTIONS = {
   SEGMENT_DETAILS: 'segment_details',
   ROUTE_QUERIES: 'route_queries',
   MOOD_STATES: 'mood_states',
-  MOVEMENT_HISTORY: 'movement_history'
+  MOVEMENT_HISTORY: 'movement_history',
+  COMPANION_REQUESTS: 'companion_requests'
 };
 
 export const STATUS_COMPLETED = 'completed';

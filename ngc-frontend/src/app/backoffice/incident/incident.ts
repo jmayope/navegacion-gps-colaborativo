@@ -27,7 +27,7 @@ export class Incident implements OnInit {
   }
 
   async getIncidents() {
-    let result_incidents: any = await firstValueFrom(this.Supabase.select(COLLECTIONS.INCIDENTS, { order: 'date.desc' }));
+    let result_incidents: any = await firstValueFrom(this.Supabase.select(COLLECTIONS.INCIDENTS, { order: {column: 'created_at', direction: 'desc'} }));
     console.log(result_incidents);
     this.incidents = result_incidents.data;
     this.getRoutesInfo();
@@ -40,14 +40,14 @@ export class Incident implements OnInit {
     let result_users: any = await firstValueFrom(this.Supabase.select(COLLECTIONS.USERS));
 
     this.incidents.map((i: any) => {
-      i.route = result_routes.find((r: any) => r.id === i.route_id);
+      i.route = result_routes.data.find((r: any) => r.id === i.route_id);
       if (i.segment_id) {
-        i.segment = result_segments.find((s: any) => s.id === i.segment_id);
+        i.segment = result_segments.data.find((s: any) => s.id === i.segment_id);
       }
       if (i.route) {
-        i.route.segments = result_segments.filter((s: any) => s.route_id === i.route.id);
+        i.route.segments = result_segments.data.filter((s: any) => s.route_id === i.route.id);
       }
-      i.user = result_users.find((u: any) => u.id === i.user_id);
+      i.user = result_users.data.find((u: any) => u.id === i.user_id);
     });
     this.ChangeDetector.detectChanges();
   }
@@ -58,15 +58,15 @@ export class Incident implements OnInit {
   newIncident = this.empty();
   incidents: any[] = [];
   get activeCount() { 
-    return this.incidents.filter(i => !i.isResolved).length; 
+    return this.incidents.filter((i: any) => !i.isResolved).length; 
   }
 
   get criticalCount() { 
-    return this.incidents.filter(i => i.severity === 'high' && !i.isResolved).length; 
+    return this.incidents.filter((i: any) => i.severity === 'high' && !i.isResolved).length; 
   }
 
   get resolvedCount() { 
-    return this.incidents.filter(i => i.isResolved).length; 
+    return this.incidents.filter((i: any) => i.isResolved).length; 
   }
 
   get filtered() { 

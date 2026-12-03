@@ -5,9 +5,9 @@
       <div class="rs-kpi-icon" style="background:var(--rs-azul-claro); color:var(--rs-azul-ruta);"><i
           class="fa-solid fa-users"></i></div>
       <div class="rs-kpi-label">Usuarios activos</div>
-      <div class="rs-kpi-value">24</div>
+      <div class="rs-kpi-value">{{totals.total_users}}</div>
       <div class="d-flex align-items-center justify-content-between mt-1">
-        <span class="rs-kpi-sub">de 32 registrados</span>
+        <span class="rs-kpi-sub">de {{users.length}} registrados</span>
         <span class="rs-kpi-delta text-success"><i class="fa-solid fa-arrow-up"></i> 12%</span>
       </div>
     </div>
@@ -17,9 +17,9 @@
       <div class="rs-kpi-icon" style="background:var(--rs-verde-claro); color:var(--rs-verde-seguro);"><i
           class="fa-solid fa-route"></i></div>
       <div class="rs-kpi-label">Rutas en curso</div>
-      <div class="rs-kpi-value">8</div>
+      <div class="rs-kpi-value">{{totals.total_movements}}</div>
       <div class="d-flex align-items-center justify-content-between mt-1">
-        <span class="rs-kpi-sub">de 12 planificadas</span>
+        <span class="rs-kpi-sub">de {{totals.total_routes}} planificadas</span>
         <span class="rs-kpi-delta text-success"><i class="fa-solid fa-arrow-up"></i> 33%</span>
       </div>
     </div>
@@ -29,9 +29,9 @@
       <div class="rs-kpi-icon" style="background:var(--rs-rojo-claro); color:var(--rs-rojo-alerta);"><i
           class="fa-solid fa-triangle-exclamation"></i></div>
       <div class="rs-kpi-label">Incidencias hoy</div>
-      <div class="rs-kpi-value">3</div>
+      <div class="rs-kpi-value">{{totals.total_incidents}}</div>
       <div class="d-flex align-items-center justify-content-between mt-1">
-        <span class="rs-kpi-sub">2 resueltas</span>
+        <span class="rs-kpi-sub">{{totals.total_incidents_solveds}} resueltas</span>
         <span class="rs-kpi-delta text-danger"><i class="fa-solid fa-arrow-up"></i> 50%</span>
       </div>
     </div>
@@ -41,7 +41,7 @@
       <div class="rs-kpi-icon" style="background:var(--rs-morado-claro); color:var(--rs-morado-chat);"><i
           class="fa-solid fa-flag-checkered"></i></div>
       <div class="rs-kpi-label">Viajes completados</div>
-      <div class="rs-kpi-value">18</div>
+      <div class="rs-kpi-value">0</div>
       <div class="d-flex align-items-center justify-content-between mt-1">
         <span class="rs-kpi-sub">hoy</span>
         <span class="rs-kpi-delta text-success"><i class="fa-solid fa-arrow-up"></i> 22%</span>
@@ -59,7 +59,8 @@
       </div>
 
       <div class="rs-map-wrap">
-        <svg viewBox="0 0 900 380" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <div id="map"></div>
+        <!-- <svg viewBox="0 0 900 380" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
           <rect width="900" height="380" fill="#EAF2E6" />
           <path d="M0 260 Q120 230 260 250 T520 230 T900 260 L900 380 L0 380 Z" fill="#D9E8CE" />
           <path d="M0 0 L260 0 Q120 60 0 120 Z" fill="#BFE0F0" />
@@ -125,7 +126,7 @@
           <span><i class="rs-legend-dot" style="background:#EF4444;"></i> Incidencia</span>
           <span><i class="rs-legend-dot" style="background:#2563EB;"></i> Usuario</span>
           <span><i class="rs-legend-dot" style="background:#EF4444;"></i> Destino</span>
-        </div>
+        </div> -->
       </div>
     </div>
   </div>
@@ -134,9 +135,12 @@
     <div class="rs-panel">
       <div class="rs-panel-header">
         <h5>Rutas en curso</h5>
-        <a href="#" class="rs-panel-link">Ver todas <i class="fa-solid fa-arrow-right"></i></a>
       </div>
-      <table class="rs-table">
+      <div class="text-center" *ngIf="!current_movements.length">
+        <i class="fa fa-times fa-2x"></i><br>
+        No se tienen rutas en movimiento
+      </div>
+      <table class="rs-table" *ngIf="current_movements.length">
         <thead>
           <tr>
             <th>Usuario</th>
@@ -144,49 +148,13 @@
           </tr>
         </thead>
         <tbody>
-          <tr>
+          <tr *ngFor="let cm of current_movements">
             <td>
               <div class="d-flex align-items-center gap-2">
                 <div class="rs-avatar-sm"><i class="fa-solid fa-user"></i></div>
                 <div>
-                  <div class="fw-semibold text-dark">Carlos Mendoza</div>
-                  <div class="text-secondary" style="font-size:.74rem;">Lima → Matucana</div>
-                </div>
-              </div>
-            </td>
-            <td><span class="rs-pill rs-pill-success">En progreso</span></td>
-          </tr>
-          <tr>
-            <td>
-              <div class="d-flex align-items-center gap-2">
-                <div class="rs-avatar-sm"><i class="fa-solid fa-user"></i></div>
-                <div>
-                  <div class="fw-semibold text-dark">Ana Torres</div>
-                  <div class="text-secondary" style="font-size:.74rem;">Chosica → San Mateo</div>
-                </div>
-              </div>
-            </td>
-            <td><span class="rs-pill rs-pill-success">En progreso</span></td>
-          </tr>
-          <tr>
-            <td>
-              <div class="d-flex align-items-center gap-2">
-                <div class="rs-avatar-sm"><i class="fa-solid fa-user"></i></div>
-                <div>
-                  <div class="fw-semibold text-dark">Luis Ramírez</div>
-                  <div class="text-secondary" style="font-size:.74rem;">Lima → Huaral</div>
-                </div>
-              </div>
-            </td>
-            <td><span class="rs-pill rs-pill-primary">Planificando</span></td>
-          </tr>
-          <tr>
-            <td>
-              <div class="d-flex align-items-center gap-2">
-                <div class="rs-avatar-sm"><i class="fa-solid fa-user"></i></div>
-                <div>
-                  <div class="fw-semibold text-dark">María López</div>
-                  <div class="text-secondary" style="font-size:.74rem;">Lurín → Pachacamac</div>
+                  <div class="fw-semibold text-dark">{{cm.user.full_name | titlecase}}</div>
+                  <div class="text-secondary" style="font-size:.74rem;">{{cm.route.origin_name}}</div>
                 </div>
               </div>
             </td>
