@@ -57,8 +57,11 @@
       <div class="rs-panel-header">
         <h5>Solicitudes de acompañamiento</h5>
       </div>
-
-      <table class="rs-table">
+      <div class="text-center" *ngIf="!companion_requests.length">
+        <i class="fa fa-times text-danger"></i><br>
+        No se tienen regitstrados acompañantes para los viajes.
+      </div>
+      <table class="rs-table" *ngIf="companion_requests.length">
         <thead>
           <tr>
             <th>Usuario</th>

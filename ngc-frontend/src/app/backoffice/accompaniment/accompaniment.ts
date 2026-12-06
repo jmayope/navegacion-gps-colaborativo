@@ -66,7 +66,7 @@ export class Accompaniment implements OnInit {
     }
 
     let result_movement_histories: any = await firstValueFrom(this.Supabase.select(COLLECTIONS.MOVEMENT_HISTORY, {filters: {route_id: [...new Set(this.companion_requests.map((cm: any) => cm.route_id))]}}));
-    if (result_movement_histories.success) {
+    if (!result_movement_histories.success) {
       messageAlert("Error", "Error al obtener los movimientos con acompañantes", "error");
       return;
     }
