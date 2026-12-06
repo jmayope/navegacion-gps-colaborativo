@@ -4,10 +4,15 @@ import { Supabase } from '../../services/supabase';
 import { firstValueFrom } from 'rxjs';
 import { COLLECTIONS, messageAlert } from '../../constants';
 import * as L from 'leaflet';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-accompaniment',
-  imports: [],
+  imports: [
+    CommonModule,
+    FormsModule
+  ],
   templateUrl: './accompaniment.html',
   styleUrl: './accompaniment.css',
 })
