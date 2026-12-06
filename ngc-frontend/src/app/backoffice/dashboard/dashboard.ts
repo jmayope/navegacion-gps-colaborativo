@@ -1,8 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import * as L from 'leaflet';
-<<<<<<< HEAD
-import { messageAlert } from '../../constants';
-=======
 import { COLLECTIONS, messageAlert } from '../../constants';
 import { firstValueFrom } from 'rxjs';
 import { Supabase } from '../../services/supabase';
@@ -10,7 +7,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import moment from 'moment';
 
->>>>>>> e9fd19a5b19e36d79b1aa2f29477380bac67fdd9
 
 @Component({
   selector: 'app-dashboard',
@@ -24,19 +20,6 @@ import moment from 'moment';
 export class Dashboard implements OnInit {
 
   constructor(
-<<<<<<< HEAD
-    private ChangeDetector: ChangeDetectorRef
-  ){}
-
-  ngOnInit(): void {
-    this.initMap();
-  }
-
-  map: any;
-  currentCoords:[number, number] = [0,0];
-  map_zoom: number = 14;
-  user_marker: L.Marker<any> | undefined;
-=======
     private ChangeDetector: ChangeDetectorRef,
     private Supabase: Supabase
   ) {}
@@ -45,7 +28,6 @@ export class Dashboard implements OnInit {
   currentCoords:[number, number] = [0,0];
   user_marker: L.Marker<any> | undefined;
   map_zoom: number = 14;
->>>>>>> e9fd19a5b19e36d79b1aa2f29477380bac67fdd9
 
   route_icon = L.icon({
     iconUrl: 'images/pin.png',
@@ -56,8 +38,6 @@ export class Dashboard implements OnInit {
     iconUrl: 'images/user_pin.png',
     iconSize: [35,41]
   });
-<<<<<<< HEAD
-=======
   click_markers: L.Marker<any>[] = [];
   markers_info: any[] = [];
   current_movements: any[] = [];
@@ -125,7 +105,6 @@ export class Dashboard implements OnInit {
       this.initMap();
     }
   }
->>>>>>> e9fd19a5b19e36d79b1aa2f29477380bac67fdd9
 
   initMap() {
     if (this.map) {
@@ -139,39 +118,6 @@ export class Dashboard implements OnInit {
   }
 
   getLocation() {
-<<<<<<< HEAD
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition((position) => {
-          let coords: [number, number] = [position.coords.latitude, position.coords.longitude];
-          this.currentCoords = coords;
-          if (this.user_marker) {
-            this.user_marker.setLatLng(coords); 
-          } else {
-            this.user_marker = L.marker(coords, {
-              icon: this.user_icon,
-              draggable: true
-            }).addTo(this.map).bindPopup("Estas aqui").openPopup();
-          }
-  
-          this.user_marker.on("dragend", (event) => {
-            let marker = event.target;
-            let position = marker.getLatLng();
-            marker.setLatLng(position).openPopup();
-            this.map.setView(position, this.map_zoom);
-            console.log(`Marker movido: posicion: ${position.lat} ${position.lng}`)
-            this.ChangeDetector.detectChanges();  
-          });
-  
-          this.map.setView(coords, this.map_zoom);
-          this.ChangeDetector.detectChanges();
-        }, () => {
-          messageAlert("Aviso", "No se pudo obtener la Geolocalización", "warning");  
-        })
-      } else {
-        messageAlert("Aviso", "Geolocalización no soportada para este navegador", "warning");
-      }
-    }
-=======
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition((position) => {
         let coords: [number, number] = [position.coords.latitude, position.coords.longitude];
@@ -212,6 +158,5 @@ export class Dashboard implements OnInit {
   }
 
 
->>>>>>> e9fd19a5b19e36d79b1aa2f29477380bac67fdd9
 
 }
