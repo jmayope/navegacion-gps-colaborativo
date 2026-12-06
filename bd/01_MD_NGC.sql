@@ -199,6 +199,16 @@ CREATE TABLE user_sessions (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
+create table companion_requests(
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  route_id UUID NOT NULL REFERENCES routes(id) ON DELETE CASCADE,
+  applicant_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status boolean default false,
+  notes VARCHAR,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
 -- =============================================
 -- ÍNDICES PARA OPTIMIZAR CONSULTAS
 -- =============================================

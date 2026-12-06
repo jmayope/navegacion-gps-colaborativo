@@ -52,7 +52,7 @@
 
 <div class="row g-3">
   <!-- Cola de solicitudes -->
-  <div class="col-lg-7">
+  <div class="col-lg-7" [ngClass]="{'col-lg-12': !session_selected, 'col-lg-7': session_selected}">
     <div class="rs-panel h-100">
       <div class="rs-panel-header">
         <h5>Solicitudes de acompañamiento</h5>
@@ -70,8 +70,7 @@
           </tr>
         </thead>
         <tbody>
-
-          <tr>
+          <tr *ngFor="let cr of companion_requests">
             <td>
               <div class="d-flex align-items-center gap-2">
                 <div class="rs-avatar-sm"><i class="fa-solid fa-user"></i></div>
@@ -89,11 +88,11 @@
             <td><span class="rs-pill rs-pill-success">En acompañamiento</span></td>
             <td class="text-secondary">04:12</td>
             <td class="text-end">
-              <button class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-eye me-1"></i>Ver sesión</button>
+              <button class="btn btn-sm btn-outline-primary" (click)="toggleSession(cr)"><i class="fa-solid fa-eye me-1"></i>Ver sesión</button>
             </td>
           </tr>
 
-          <tr>
+          <!-- <tr>
             <td>
               <div class="d-flex align-items-center gap-2">
                 <div class="rs-avatar-sm"><i class="fa-solid fa-user"></i></div>
@@ -145,7 +144,7 @@
             <td class="text-end">
               <button class="btn btn-sm btn-primary"><i class="fa-solid fa-headset me-1"></i>Atender</button>
             </td>
-          </tr>
+          </tr> -->
 
         </tbody>
       </table>
@@ -153,7 +152,7 @@
   </div>
 
   <!-- Sesión activa (ejemplo) -->
-  <div class="col-lg-5">
+  <div class="col-lg-5" *ngIf="session_selected">
     <div class="rs-panel h-100 d-flex flex-column">
       <div class="rs-panel-header">
         <h5>Sesión activa</h5>
@@ -169,7 +168,8 @@
       </div>
 
       <div class="rs-map-wrap mb-3" style="height:160px;">
-        <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <div id="map"></div>
+        <!-- <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
           <rect width="400" height="160" fill="#EAF2E6" />
           <path d="M0 110 Q100 90 200 100 T400 100 L400 160 L0 160 Z" fill="#D9E8CE" />
           <path d="M40 120 C 100 100, 160 90, 220 70 S 320 40, 360 30" stroke="#2563EB" stroke-width="4" fill="none"
@@ -177,7 +177,7 @@
           <circle cx="220" cy="70" r="7" fill="#2563EB" stroke="#fff" stroke-width="2" />
           <circle cx="40" cy="120" r="6" fill="#10B981" stroke="#fff" stroke-width="2" />
           <circle cx="360" cy="30" r="7" fill="#EF4444" stroke="#fff" stroke-width="2" />
-        </svg>
+        </svg> -->
       </div>
 
       <div class="d-flex flex-column gap-2 mb-3" style="font-size:.85rem;">
