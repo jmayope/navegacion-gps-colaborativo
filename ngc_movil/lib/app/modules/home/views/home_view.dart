@@ -113,6 +113,7 @@ class HomeView extends GetView<HomeController> {
               InkWell(
                 onTap: () {
                   // TODO: acción notificaciones
+                  Get.offAndToNamed(Routes.INCIDENT);
                 },
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
@@ -233,7 +234,7 @@ class HomeView extends GetView<HomeController> {
             // const SizedBox(height: 12),
             _buildQuickAccessGrid(),
             
-            _buildSectionTitle('ÚLTIMOS VIAJES', actionLabel: 'Ver todos'),
+            _buildSectionTitle('ÚLTIMOS VIAJES'),
             const SizedBox(height: 12),
             controller.routeMaps.isEmpty ? 
               Center(
@@ -321,7 +322,7 @@ class HomeView extends GetView<HomeController> {
         child: ListTile(
           leading: Icon(Icons.car_crash_outlined, size: 40, color: Colors.white,),
           title: Text(
-            'En progreso · ${controller.routeMapActive.value.estimatedDuration} h · ${controller.routeMapActive.value.estimatedDistance} km', // tu_controller_dashboard.viajeActivo
+            'En progreso · ${formatHours(controller.routeMapActive.value.estimatedDuration!)} · ${controller.routeMapActive.value.estimatedDistance} km', // tu_controller_dashboard.viajeActivo
             style: TextStyle(
               color: Colors.white,
               fontSize: 12,
@@ -379,14 +380,10 @@ class HomeView extends GetView<HomeController> {
  
   // Grid de 6 accesos rápidos (3 columnas x 2 filas)
   Widget _buildQuickAccessGrid() {
+
+    
+
     final items = <_QuickAccessItem>[
-      _QuickAccessItem(
-        icon: Icons.my_location,
-        label: 'Nueva ruta',
-        iconColor: AppColors.navy,
-        bgColor: const Color(0xFFEFF2FB),
-        route: Routes.ROUTE
-      ),
       // _QuickAccessItem(
       //   icon: Icons.navigation,
       //   label: 'Viaje activo',
@@ -399,14 +396,14 @@ class HomeView extends GetView<HomeController> {
         label: 'Acompañantes',
         iconColor: const Color(0xFF7C3AED),
         bgColor: const Color(0xFFF3EEFD),
-        route: Routes.ACCOMPANIMENT
+        route: Routes.PROFILE
       ),
       _QuickAccessItem(
         icon: Icons.warning_amber_rounded,
         label: 'Alertas',
         iconColor: AppColors.warn,
         bgColor: const Color(0xFFFDF0E6),
-        route: Routes.HISTORY
+        route: Routes.INCIDENT
       ),
       _QuickAccessItem(
         icon: Icons.access_time,
@@ -415,14 +412,25 @@ class HomeView extends GetView<HomeController> {
         bgColor: const Color(0xFFEFF4F7),
         route: Routes.HISTORY
       ),
-      _QuickAccessItem(
+    ];
+
+    if (!controller.existsRouteMap.value) {
+      items.insert(0, _QuickAccessItem(
+        icon: Icons.my_location,
+        label: 'Nueva ruta',
+        iconColor: AppColors.navy,
+        bgColor: const Color(0xFFEFF2FB),
+        route: Routes.ROUTE
+      ));
+    } else {
+      items.add(_QuickAccessItem(
         icon: Icons.phone_in_talk_outlined,
         label: 'Pánico SOS',
         iconColor: AppColors.sos,
         bgColor: const Color(0xFFFDECEC),
         route: Routes.SOS
-      ),
-    ];
+      ));
+    }
  
     return GridView.count(
       padding: EdgeInsets.all(10),

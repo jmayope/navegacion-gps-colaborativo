@@ -201,6 +201,7 @@ CREATE TABLE user_sessions (
 
 create table companion_requests(
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   route_id UUID NOT NULL REFERENCES routes(id) ON DELETE CASCADE,
   applicant_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   status boolean default false,

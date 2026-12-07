@@ -39,7 +39,7 @@ class RouteMap {
   final double? destinationLng;
   final String? destinationAddress;
   final double? estimatedDistance;
-  final int? estimatedDuration;
+  final double? estimatedDuration;
   final bool? isFavorite;
   final String? status;
   final bool? inProgress;
@@ -60,7 +60,7 @@ class RouteMap {
     destinationLng: json['destination_lng'] != null ? (json['destination_lng'] as num).toDouble() : null,
     destinationAddress: json['destination_address']?.toString(),
     estimatedDistance: json['estimated_distance'] != null ? (json['estimated_distance'] as num).toDouble() : null,
-    estimatedDuration: json['estimated_duration'] != null ? json['estimated_duration'] as int : null,
+    estimatedDuration: json['estimated_duration'] != null ? (json['estimated_duration'] as num).toDouble() : null,
     isFavorite: json['is_favorite'] != null ? json['is_favorite'] as bool : null,
     status: json['status']?.toString(),
     inProgress: json['in_progress'] != null ? json['in_progress'] as bool : null,
@@ -127,7 +127,7 @@ class RouteMap {
     Optional<double?>? destinationLng,
     Optional<String?>? destinationAddress,
     Optional<double?>? estimatedDistance,
-    Optional<int?>? estimatedDuration,
+    Optional<double?>? estimatedDuration,
     Optional<bool?>? isFavorite,
     Optional<String?>? status,
     Optional<bool?>? inProgress,

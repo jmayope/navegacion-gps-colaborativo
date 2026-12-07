@@ -15,6 +15,8 @@ abstract class Routes {
   static const REGISTER = _Paths.REGISTER;
   static const ACTIVE_TRIP = _Paths.ACTIVE_TRIP;
   static const SEARCH_PLACE = _Paths.SEARCH_PLACE;
+  static const INCIDENT = _Paths.INCIDENT;
+  static const NEW_ALERT = _Paths.NEW_ALERT;
 }
 
 abstract class _Paths {
@@ -31,4 +33,6 @@ abstract class _Paths {
   static const REGISTER = '/register';
   static const ACTIVE_TRIP = '/active-trip';
   static const SEARCH_PLACE = '/search-place';
+  static const INCIDENT = '/incident';
+  static const NEW_ALERT = '/new-alert';
 }

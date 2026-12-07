@@ -1,0 +1,12 @@
+{
+    "id?": "asdfasdfasdfasdf",
+    "user_id?": "sfsdfsafsadf",
+    "route_id?": "fasdfasdfsadf",
+    "route?": "$route_map",
+    "applicant_id?": "asdfasdf",
+    "applicant?": "$user",
+    "status?": true,
+    "notes?": "assadfsadf asdf",
+    "created_at?": "@datetime",
+    "updated_at?": "@datetime"
+}

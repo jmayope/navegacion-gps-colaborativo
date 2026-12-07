@@ -1,7 +1,8 @@
-export 'table_type.dart';
 export 'user_contact.dart';
+export 'companion_request.dart';
 export 'incident.dart';
 export 'user.dart';
+export 'table_type.dart';
 export 'route_map.dart';
 import 'package:quiver/core.dart';
 

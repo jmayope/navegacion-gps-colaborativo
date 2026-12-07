@@ -14,6 +14,33 @@ String formatDateToYYYYMMDD(DateTime date) {
   return date.toIso8601String().split('T')[0];
 }
 
+String formatHours(num value, {bool useFraction = true}) {
+  if (value == 0) return '0h';
+
+  if (value == 1) return '1h';
+
+  if (useFraction) {
+    if (value == 0.5) return '1/2h';
+    if (value == 0.25) return '1/4h';
+    if (value == 0.75) return '3/4h';
+  }
+
+  final totalMinutes = (value * 60).round();
+
+  if (totalMinutes < 60) {
+    return '$totalMinutes min';
+  }
+
+  final hours = totalMinutes ~/ 60;
+  final minutes = totalMinutes % 60;
+
+  if (minutes == 0) {
+    return '${hours}h';
+  }
+
+  return '${hours}h $minutes min';
+}
+
 String formatDateToISOWithTimezone(DateTime date) {
   return date.toIso8601String();
 }
@@ -26,6 +53,30 @@ String capitalizeWords(String text) {
           : word[0].toUpperCase() + word.substring(1))
       .join(' ');
 }
+
+Map<String, IconData> MOODS = {
+  "Muy malo": Icons.sentiment_very_dissatisfied,
+  "Malo": Icons.sentiment_dissatisfied,
+  "Normal": Icons.sentiment_neutral,
+  "Bien": Icons.sentiment_satisfied,
+  "Excelente": Icons.sentiment_very_satisfied
+};
+
+Map<String, IconData> INCIDENT_TYPES = {
+  "Accidente": Icons.car_crash,
+  "Robo": Icons.security,
+  "Trafico": Icons.traffic,
+  "Camino Cerrado": Icons.construction,
+  "Peligroso": Icons.warning_amber_rounded
+};
+
+Map<String, Color> MOODS_COLORS = {
+  "Muy malo": Colors.red,
+  "Malo": Colors.amber,
+  "Normal": Colors.yellow,
+  "Bien": Colors.greenAccent,
+  "Excelente": Colors.green
+};
 
 String timeAgo(DateTime dateTime) {
   final now = DateTime.now();
@@ -85,6 +136,7 @@ Color getRandomColor() {
 const String TOKEN_NAME = "ngc_token";
 
 const String ROUTE_STATUS_IN_PROGRESS = 'in_progress';
+const String ROUTE_STATUS_COMPLETED = 'completed';
 
 const String USERS =  'users';
 const String USER_CONTACTS =  'user_contacts';
@@ -97,3 +149,4 @@ const String SEGMENT_DETAILS =  'segment_details';
 const String ROUTE_QUERIES =  'route_queries';
 const String MOOD_STATES =  'mood_states';
 const String MOVEMENT_HISTORY =  'movement_history';
+const String COMPANION_REQUESTS = 'companion_requests';

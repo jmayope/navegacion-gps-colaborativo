@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
+import 'package:ngc_movil/app/data/constants.dart';
 import 'package:ngc_movil/app/routes/app_pages.dart';
 import 'package:ngc_movil/app/theme/app_colors.dart';
 import 'package:ngc_movil/app/theme/app_input_field.dart';
@@ -181,51 +182,119 @@ class RouteView extends GetView<RouteController> {
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Row(
-                    //   children: [
-                    //     Text("¿De donde va?"),
-                    //     SizedBox(width: 10,),
-                    //     ElevatedButton(
-                    //       onPressed: () {
-                    //         controller.destinyName.value = "";
-                    //         Get.offAllNamed(Routes.SEARCH_PLACE);
-                    //       }, 
-                    //       child: Text(
-                    //         controller.originSelected.value ? "De: ${controller.originName.value}" : "Ubicar en el Mapa"
-                    //       )
-                    //     ),
+                    controller.originLat.value != 0 ?
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Row(
+                              children: [
+                                Icon(Icons.map_outlined),
+                                SizedBox(width: 5,),
+                                Expanded(
+                                  child: Text(
+                                    controller.originName.value,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () {
+                              controller.resetField('origin');
+                            }, 
+                            style: IconButton.styleFrom(
+                              backgroundColor: Colors.redAccent
+                            ),
+                            icon: Icon(Icons.close, color: Colors.white)
+                          )
+                        ],
+                      )
+                    :
+                    Row(
+                      children: [
+                        Text("¿De donde va?"),
+                        SizedBox(width: 10,),
+                        ElevatedButton(
+                          onPressed: () {
+                            controller.destinyName.value = "";
+                            controller.destinyLat.value = 0;
+                            controller.destinyLng.value = 0;
+                            Get.toNamed(Routes.SEARCH_PLACE, arguments: {"placeId": "origin"});
+                          }, 
+                          child: Text(
+                            controller.originSelected.value ? "De: ${controller.originName.value}" : "Ubicar en el Mapa"
+                          )
+                        ),
 
-                    //   ],
-                    // ),
-                    // SizedBox(height: 10,),
-                    // Row(
-                    //   children: [
-                    //     Text("Hacia donde va?"),
-                    //     SizedBox(width: 10,),
-                    //     ElevatedButton(
-                    //       onPressed: () {
-                    //         if (!controller.originName.value.isBlank!) {
-                    //           print("Ir al mapa");
-                    //         }
-                    //       }, 
-                    //       child: Text(
-                    //         controller.originSelected.value ? "De: ${controller.originName.value}" : "Ubicar en el Mapa"
-                    //       )
-                    //     ),
-
-                    //   ],
-                    // ),
-                    AppInput(
-                      controller: controller.origin, 
-                      hint: '¿De donde va?', 
-                      icon: Icons.pin_drop_outlined,
+                      ],
                     ),
                     SizedBox(height: 10,),
-                    AppInput(
-                      controller: controller.destiny, 
-                      hint: '¿Hacia donde va?', 
-                      icon: Icons.edit_location_alt_sharp
-                    ),
+                    controller.destinyLat.value != 0 ?
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Row(
+                              children: [
+                                Icon(Icons.location_pin),
+                                SizedBox(width: 5,),
+                                Expanded(
+                                  child: Text(
+                                    controller.destinyName.value,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () {
+                              controller.resetField('destiny');
+                            }, 
+                            style: IconButton.styleFrom(
+                              backgroundColor: Colors.redAccent
+                            ),
+                            icon: Icon(Icons.close, color: Colors.white)
+                          )
+                        ],
+                      )
+                    :
+                      Row(
+                        children: [
+                          Text("Hacia donde va?"),
+                          SizedBox(width: 10,),
+                          ElevatedButton(
+                            onPressed: () {
+                              if (controller.originLat.value != 0) {
+                                print("Ir al mapa");
+                                Get.toNamed(Routes.SEARCH_PLACE, arguments: {"placeId": "destiny", "originLat": controller.originLat.value, "originLng": controller.originLng.value});
+                              } else {
+                                Get.snackbar("Validación", "Necesitas seleccionar un origin.", snackPosition: SnackPosition.BOTTOM);
+                              }
+                            }, 
+                            child: Text(
+                              controller.originSelected.value ? "De: ${controller.originName.value}" : "Ubicar en el Mapa"
+                            )
+                          ),
+
+                        ],
+                      )
+                    ,
+                    // AppInput(
+                    //   controller: controller.origin, 
+                    //   hint: '¿De donde va?', 
+                    //   icon: Icons.pin_drop_outlined,
+                    // ),
+                    // SizedBox(height: 10,),
+                    // AppInput(
+                    //   controller: controller.destiny, 
+                    //   hint: '¿Hacia donde va?', 
+                    //   icon: Icons.edit_location_alt_sharp
+                    // ),
                   ],
                 ),
               ),
@@ -245,6 +314,39 @@ class RouteView extends GetView<RouteController> {
               )
             ],
           ),
+          controller.estimatedDistance.value != 0 ?
+            Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                ListTile(
+                  minVerticalPadding: 0,
+                  visualDensity: VisualDensity.compact,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 10),
+                  dense: true,
+                  title: Text(
+                    "Tiempo aprox. de viaje"
+                  ),
+                  trailing: Text(
+                    formatHours(controller.estimatedDuration.value)
+                  ),
+                ),
+                ListTile(
+                  minVerticalPadding: 0,
+                  visualDensity: VisualDensity.compact,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 10),
+                  dense: true,
+                  title: Text(
+                    "Distancia aprox."
+                  ),
+                  trailing: Text(
+                    "${controller.estimatedDistance.value.toPrecision(2)} Km"
+                  ),
+                )
+              ],
+            )
+          :
+            Container()
+          ,
           SizedBox(height: 10,),
           ListTile(
             title: Text("¿Es ruta favorita?"),
@@ -266,7 +368,7 @@ class RouteView extends GetView<RouteController> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.navy
                 ),
-                onPressed: controller.saving.value ? null : () {
+                onPressed: controller.saving.value || !controller.isComplete.value ? null : () {
                   controller.save();
                 }, 
                 child: controller.saving.value ? CircularProgressIndicator() : Text(

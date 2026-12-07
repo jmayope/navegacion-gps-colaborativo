@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_location_marker/flutter_map_location_marker.dart';
 
 import 'package:get/get.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:ngc_movil/app/routes/app_pages.dart';
 import 'package:ngc_movil/app/theme/app_colors.dart';
+import 'package:ngc_movil/models/companion_request.dart';
 
 import '../controllers/active_trip_controller.dart';
 
@@ -24,62 +28,149 @@ class ActiveTripView extends GetView<ActiveTripController> {
       );
     }
 
-    return Scaffold(
-      backgroundColor: Color(0xFF151A30),
-      body: Stack(
-        children: [
-          // ================= MAPA (fondo) =================
-          // TODO: reemplazar por tu widget de mapa real o por una imagen:
-          // Image.asset('assets/imgs/map_dark.png', fit: BoxFit.cover)
-          Positioned.fill(
-            child: CustomPaint(painter: _MapPlaceholderPainter()),
-          ),
- 
-          // ================= HEADER + PANEL INFERIOR =================
-          Column(
+    final container = Obx(() {
+      return controller.isLoading.value ? 
+        Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              _buildHeader(context, topPadding),
-              const Spacer(),
-              _buildBottomPanel(),
+              CircularProgressIndicator(color: Colors.white,),
+              Text(
+                "Cargando información del viaje actual",
+                style: TextStyle(
+                  color: Colors.white
+                ),
+              )
             ],
           ),
- 
-          // ================= BOTONES FLOTANTES =================
-          Positioned(
-            top: topPadding,
-            right: 12,
-            child: Column(
+        )
+      :
+        Stack(
+          children: [
+            FlutterMap(
+                mapController: controller.mapController.value,
+
+                options: MapOptions(
+                  initialCenter: controller.origin.value,
+                  initialZoom: 13,
+                  minZoom: 3,
+                  maxZoom: 19,
+                ),
+
+                children: [
+                  TileLayer(
+                    urlTemplate:
+                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+
+                    userAgentPackageName:
+                        'com.ngcapp.utpdevs.ngc_movil',
+
+                    // Identificación explícita de la aplicación.
+                    tileProvider: NetworkTileProvider(
+                      headers: {
+                        'User-Agent':
+                            'NGC-Movil/1.0 (com.ngcapp.utpdevs.ngc_movil)',
+                      },
+                    ),
+
+                    maxNativeZoom: 19,
+                  ),
+                  CurrentLocationLayer(
+                    style: LocationMarkerStyle(
+                      marker: DefaultLocationMarker(
+                        child: const Icon(
+                          Icons.location_pin,
+                          color: Colors.white,
+                        ),
+                      ),
+                      markerSize: const Size(35, 35),
+                      markerDirection: MarkerDirection.heading,
+                    ),
+                  ),
+                  MarkerLayer(
+                    markers: [
+                      Marker(
+                        point: LatLng(controller.origin.value.latitude, controller.origin.value.longitude), 
+                        width: 35,
+                        height: 35,
+                        child: Icon(
+                          Icons.location_pin,
+                          size: 40,
+                          color: Colors.green,
+                        )
+                      ),
+                      Marker(
+                        point: LatLng(controller.destiny.value.latitude, controller.destiny.value.longitude), 
+                        width: 35,
+                        height: 35,
+                        child: Icon(
+                          Icons.location_pin,
+                          size: 40,
+                          color: Colors.blue,
+                        )
+                      )
+                    ]
+                  ),
+                  PolylineLayer(
+                    polylines: [Polyline(points: controller.routeFromTo, strokeWidth: 5, color: Colors.blue)]
+                  )
+                ]
+            ),
+  
+            // ================= HEADER + PANEL INFERIOR =================
+            Column(
               children: [
-                _FloatingActionBox(
-                  color: AppColors.warn,
-                  icon: Icons.warning_rounded,
-                  label: 'Alerta',
-                  onTap: () {
-                    // TODO: acción alerta
-                  },
-                ),
-                const SizedBox(height: 12),
-                _FloatingActionBox(
-                  color: AppColors.sos,
-                  title: 'SOS',
-                  label: 'PÁNICO',
-                  onTap: () {
-                    // TODO: acción pánico SOS
-                  },
-                ),
-                const SizedBox(height: 12),
-                _FloatingActionBox(
-                  color: Color(0xFF7C3AED),
-                  icon: Icons.people_alt,
-                  label: 'Acomp.',
-                  badge: controller.companions.length,
-                  onTap: _openCompanionsSheet,
-                ),
+                _buildHeader(context, topPadding),
+                const Spacer(),
+                _buildBottomPanel(),
               ],
             ),
-          ),
-        ],
-      ),
+  
+            // ================= BOTONES FLOTANTES =================
+            Positioned(
+              top: topPadding,
+              right: 12,
+              child: Column(
+                children: [
+                  _FloatingActionBox(
+                    color: AppColors.warn,
+                    icon: Icons.warning_rounded,
+                    label: 'Alerta',
+                    onTap: () {
+                      // TODO: acción alerta
+                      Get.toNamed(Routes.NEW_ALERT, arguments: {"routeMapActive": controller.routeMapActive.value, "comeToMap": true});
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  _FloatingActionBox(
+                    color: AppColors.sos,
+                    title: 'SOS',
+                    label: 'PÁNICO',
+                    onTap: () {
+                      // TODO: acción pánico SOS
+                      Get.toNamed(Routes.SOS, arguments: {"routeMapActive": controller.routeMapActive.value, "comeToMap": true});
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  _FloatingActionBox(
+                    color: Color(0xFF7C3AED),
+                    icon: Icons.people_alt,
+                    label: 'Acomp.',
+                    badge: controller.companions.length,
+                    onTap: _openCompanionsSheet,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        )
+      ;
+    });
+
+    return Scaffold(
+      backgroundColor: Color(0xFF151A30),
+      body: container,
     );
   }
  
@@ -185,7 +276,7 @@ class ActiveTripView extends GetView<ActiveTripController> {
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
         builder: (_) => _CompanionsSheet(
-          companions: controller.companions.value,
+          companions: controller.companions,
           onChanged: () => {},
         ),
       );
@@ -213,7 +304,7 @@ class ActiveTripView extends GetView<ActiveTripController> {
                     for (final c in visible)
                       Padding(
                         padding: const EdgeInsets.only(right: 6),
-                        child: _avatar(c.initials),
+                        child: _avatar(c.name.substring(0,2)),
                       ),
                     if (extra > 0)
                       _avatar('+$extra', color: Colors.grey.shade500),
@@ -223,18 +314,22 @@ class ActiveTripView extends GetView<ActiveTripController> {
           ),
         ),
         OutlinedButton.icon(
-          onPressed: _openCompanionsSheet,
-          icon: const Icon(Icons.person_add_alt_1, size: 16, color: Color(0xFF7C3AED)),
-          label: const Text(
-            'Agregar',
+          onPressed: controller.finalizing.value ? null : () {
+            print("Finalizar viaje");
+            controller.finishRoute();
+          },
+          icon: const Icon(Icons.flag, size: 16, color: Colors.red),
+          label: Text(
+            controller.finalizing.value ? 'Finalizando' : 'Finalizar\nViaje',
+            textAlign: TextAlign.center,
             style: TextStyle(
-              color: Color(0xFF7C3AED),
+              color: Colors.red,
               fontWeight: FontWeight.w600,
               fontSize: 13,
             ),
           ),
           style: OutlinedButton.styleFrom(
-            side: const BorderSide(color: Color(0xFF7C3AED)),
+            side: const BorderSide(color: Colors.red),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
@@ -326,10 +421,7 @@ class _CompanionsSheetState extends State<_CompanionsSheet> {
   bool _showError = false;
  
   // TODO: sugeridos = contactos de emergencia de tu controller
-  final List<Companion> _suggested = const [
-    Companion('Carlos Pérez', '+51 912 345 678'),
-    Companion('Lucía Rojas', '+51 955 111 222'),
-  ];
+  final List<Companion> _suggested = [];
  
   @override
   void dispose() {
@@ -428,7 +520,7 @@ class _CompanionsSheetState extends State<_CompanionsSheet> {
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(
-                    'Aún no has agregado acompañantes.',
+                    'Aún no has agregado acompañantes.\n Agregalos en la Sección Perfil',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
                   ),
@@ -475,62 +567,69 @@ class _CompanionsSheetState extends State<_CompanionsSheet> {
                 ),
               ],
  
-              // ---------- Formulario nuevo ----------
-              const SizedBox(height: 20),
-              Text(
-                'AGREGAR NUEVO',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey.shade600,
-                  letterSpacing: 0.5,
-                ),
-              ),
-              const SizedBox(height: 10),
-              _buildField(
-                controller: tu_controller_acomp_nombre,
-                hint: 'Nombre completo',
-                icon: Icons.person_outline,
-                keyboardType: TextInputType.name,
-              ),
-              const SizedBox(height: 12),
-              _buildField(
-                controller: tu_controller_acomp_telefono,
-                hint: 'Teléfono',
-                icon: Icons.phone_outlined,
-                keyboardType: TextInputType.phone,
-              ),
-              if (_showError) ...[
-                const SizedBox(height: 8),
-                const Text(
-                  'Completa el nombre y el teléfono.',
-                  style: TextStyle(fontSize: 12, color: AppColors.danger),
-                ),
-              ],
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton.icon(
-                  onPressed: _submit,
-                  icon: const Icon(Icons.person_add_alt_1,
-                      color: Colors.white, size: 18),
-                  label: const Text(
-                    'AGREGAR ACOMPAÑANTE',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.navy,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ),
+              // // ---------- Formulario nuevo ----------
+              // widget.companions.isEmpty ?
+              //   Container()
+              // :
+              //   Column(
+              //     children: [
+              //       const SizedBox(height: 20),
+              //       Text(
+              //         'AGREGAR NUEVO',
+              //         style: TextStyle(
+              //           fontSize: 12,
+              //           fontWeight: FontWeight.bold,
+              //           color: Colors.grey.shade600,
+              //           letterSpacing: 0.5,
+              //         ),
+              //       ),
+              //       const SizedBox(height: 10),
+              //       _buildField(
+              //         controller: tu_controller_acomp_nombre,
+              //         hint: 'Nombre completo',
+              //         icon: Icons.person_outline,
+              //         keyboardType: TextInputType.name,
+              //       ),
+              //       const SizedBox(height: 12),
+              //       _buildField(
+              //         controller: tu_controller_acomp_telefono,
+              //         hint: 'Teléfono',
+              //         icon: Icons.phone_outlined,
+              //         keyboardType: TextInputType.phone,
+              //       ),
+              //       if (_showError) ...[
+              //         const SizedBox(height: 8),
+              //         const Text(
+              //           'Completa el nombre y el teléfono.',
+              //           style: TextStyle(fontSize: 12, color: AppColors.danger),
+              //         ),
+              //       ],
+              //       const SizedBox(height: 16),
+              //       SizedBox(
+              //         width: double.infinity,
+              //         height: 50,
+              //         child: ElevatedButton.icon(
+              //           onPressed: _submit,
+              //           icon: const Icon(Icons.person_add_alt_1,
+              //               color: Colors.white, size: 18),
+              //           label: const Text(
+              //             'AGREGAR ACOMPAÑANTE',
+              //             style: TextStyle(
+              //               color: Colors.white,
+              //               fontWeight: FontWeight.bold,
+              //               letterSpacing: 0.5,
+              //             ),
+              //           ),
+              //           style: ElevatedButton.styleFrom(
+              //             backgroundColor: AppColors.navy,
+              //             shape: RoundedRectangleBorder(
+              //               borderRadius: BorderRadius.circular(12),
+              //             ),
+              //           ),
+              //         ),
+              //       ),
+              //     ],
+              //   )
             ],
           ),
         ),
@@ -602,10 +701,10 @@ class _CompanionsSheetState extends State<_CompanionsSheet> {
               ),
             ),
           ),
-          IconButton(
-            onPressed: () => _remove(index),
-            icon: Icon(Icons.close, size: 18, color: Colors.grey.shade500),
-          ),
+          // IconButton(
+          //   onPressed: () => _remove(index),
+          //   icon: Icon(Icons.close, size: 18, color: Colors.grey.shade500),
+          // ),
         ],
       ),
     );
@@ -730,68 +829,3 @@ class _FloatingActionBox extends StatelessWidget {
     );
   }
 }
- 
-// ==========================================================
-// Mapa oscuro de ejemplo: cuadrícula + ruta + posición actual
-// ==========================================================
-class _MapPlaceholderPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = const Color(0xFF151A30),
-    );
- 
-    final thin = Paint()
-      ..color = const Color(0xFF1F2540)
-      ..strokeWidth = 3;
-    final thick = Paint()
-      ..color = const Color(0xFF232A47)
-      ..strokeWidth = 5;
- 
-    for (final x in [0.2, 0.5, 0.85]) {
-      canvas.drawLine(Offset(size.width * x, 0),
-          Offset(size.width * x, size.height), thick);
-    }
-    for (final y in [0.25, 0.55, 0.75]) {
-      canvas.drawLine(Offset(0, size.height * y),
-          Offset(size.width, size.height * y), thin);
-    }
- 
-    final start = Offset(size.width * 0.22, size.height * 0.36);
-    final path = Path()
-      ..moveTo(start.dx, start.dy)
-      ..cubicTo(
-        size.width * 0.25, size.height * 0.22,
-        size.width * 0.35, size.height * 0.15,
-        size.width * 0.45, size.height * 0.05,
-      )
-      ..lineTo(size.width * 0.55, 0);
- 
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = const Color(0xFF3B82F6).withOpacity(0.35)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 8
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = const Color(0xFF4F7DF3)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4
-        ..strokeCap = StrokeCap.round,
-    );
- 
-    canvas.drawCircle(
-        start, 10, Paint()..color = const Color(0xFF3B82F6).withOpacity(0.3));
-    canvas.drawCircle(start, 6, Paint()..color = Colors.white);
-    canvas.drawCircle(start, 4, Paint()..color = const Color(0xFF3B82F6));
-  }
- 
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
- 

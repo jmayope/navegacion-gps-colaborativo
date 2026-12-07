@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/animation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:ngc_movil/app/data/constants.dart';
 import 'package:ngc_movil/app/data/preference.service.dart';
 import 'package:ngc_movil/app/data/supabase.service.dart';
@@ -41,14 +42,14 @@ class RouteController extends GetxController {
   final destinySelected = false.obs;
   final destinyName = "".obs;
 
-  final originLat = Random().nextDouble().obs;
-  final originLng = Random().nextDouble().obs;
+  final originLat = double.parse('0').obs;
+  final originLng = double.parse('0').obs;
 
-  final destinyLat = Random().nextDouble().obs;
-  final destinyLng = Random().nextDouble().obs;
-  final estimatedDistance = Random().nextDouble().obs;
-  final estimatedDuration = Random().nextInt(10).obs;
-
+  final destinyLat = double.parse('0').obs;
+  final destinyLng = double.parse('0').obs;
+  final estimatedDistance = double.parse('0').obs;
+  final estimatedDuration = double.parse('0').obs;
+  final isComplete = false.obs;
   final supabase = Get.put(SupabaseService());
 
   @override
@@ -97,7 +98,7 @@ class RouteController extends GetxController {
     if (saving.value) return;
     saving.value = true;
 
-    if (origin.value.text.isEmpty || destiny.value.text.isEmpty) {
+    if (!isComplete.value) {
       Get.snackbar("Validación", "Necesita ingresar el Origen y el Destino.");
       saving.value = false;
       return;
@@ -118,15 +119,15 @@ class RouteController extends GetxController {
 
     final newRoute = {
       "user_id": userLoged.value.id,
-      "origin_name": origin.value.text,
       "origin_lat": originLat.value,
       "origin_lng": originLng.value,
-      "origin_address": origin.value.text,
-      "destination_name": destiny.value.text,
+      "origin_name": originName.value,
+      "origin_address": originName.value,
+      "destination_name": destinyName.value,
       "destination_lat": destinyLat.value,
       "destination_lng": destinyLng.value,
-      "destination_address": destiny.value.text,
-      "estimated_distance": estimatedDistance.value,
+      "destination_address": destinyName.value,
+      "estimated_distance": estimatedDistance.value.toPrecision(2),
       "estimated_duration": estimatedDuration.value,
       "is_favorite": isFavorite.value,
       "status": 'in_progress',
@@ -154,7 +155,38 @@ class RouteController extends GetxController {
 
     origin.value = TextEditingValue(text: routeSelected.originName!);
     destiny.value = TextEditingValue(text: routeSelected.destinationName!);
-    
+  }
+
+  void resetField(String placeId) {
+    if (placeId == 'origin') {
+      originName.value = '';
+      originLat.value = 0;
+      originLng.value = 0;
+    }
+
+    destinyName.value = "";
+    destinyLat.value = 0;
+    destinyLng.value = 0;
+    estimatedDistance.value = 0;
+    estimatedDuration.value = 0;
+    isComplete.value = false;
+
+  }
+
+  void reciptPlace(String placeId, double latitude, double longitude, String address, [num distance = 0, num duration = 0]) {
+    if (placeId == 'origin') {
+      originLat.value = latitude;
+      originLng.value = longitude;
+      originName.value = address;
+    }
+    if (placeId == 'destiny') {
+      destinyLat.value = latitude;
+      destinyLng.value = longitude;
+      destinyName.value = address;
+      estimatedDistance.value = distance.toDouble() / 1000;
+      estimatedDuration.value = duration.toDouble() / 360;
+      isComplete.value = true;
+    }
   }
 
 

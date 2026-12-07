@@ -62,7 +62,7 @@ class HomeController extends GetxController {
   }
 
   Future<void> goToRouteActive() async {
-    Get.offAllNamed(Routes.ACTIVE_TRIP);
+    Get.offAllNamed(Routes.ACTIVE_TRIP, arguments: {"routeMapActive": routeMapActive.value});
   }
 
   Future<void> logout() async {

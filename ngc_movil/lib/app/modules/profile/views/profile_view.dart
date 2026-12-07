@@ -42,7 +42,7 @@ class ProfileView extends GetView<ProfileController> {
                     children: [
                       _buildPersonalInfoCard(),
                       const SizedBox(height: 20),
-                      _buildSectionTitle('CONTACTOS DE EMERGENCIA',
+                      _buildSectionTitle('CONTACTOS DE EMERGENCIA \nACOMPAÑANTES',
                           actionLabel: controller.addingContact.value ? 'Cancelar' : 'Agregar', isCancel: controller.addingContact.value),
                       const SizedBox(height: 10),
                       controller.addingContact.value ? 

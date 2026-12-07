@@ -10,10 +10,14 @@ import '../modules/history/bindings/history_binding.dart';
 import '../modules/history/views/history_view.dart';
 import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/views/home_view.dart';
+import '../modules/incident/bindings/incident_binding.dart';
+import '../modules/incident/views/incident_view.dart';
 import '../modules/login/bindings/login_binding.dart';
 import '../modules/login/views/login_view.dart';
 import '../modules/map/bindings/map_binding.dart';
 import '../modules/map/views/map_view.dart';
+import '../modules/new_alert/bindings/new_alert_binding.dart';
+import '../modules/new_alert/views/new_alert_view.dart';
 import '../modules/profile/bindings/profile_binding.dart';
 import '../modules/profile/views/profile_view.dart';
 import '../modules/register/bindings/register_binding.dart';
@@ -92,6 +96,16 @@ class AppPages {
       name: _Paths.SEARCH_PLACE,
       page: () => const SearchPlaceView(),
       binding: SearchPlaceBinding(),
+    ),
+    GetPage(
+      name: _Paths.INCIDENT,
+      page: () => const IncidentView(),
+      binding: IncidentBinding(),
+    ),
+    GetPage(
+      name: _Paths.NEW_ALERT,
+      page: () => const NewAlertView(),
+      binding: NewAlertBinding(),
     ),
   ];
 }

@@ -7,6 +7,7 @@ Widget AppInput({
     required IconData icon,
     TextInputType? keyboardType,
     bool? obscure,
+    int? lines,
     int? maxLength,
     VoidCallback? onToggleObscure,
   }) {
@@ -17,6 +18,7 @@ Widget AppInput({
       keyboardType: keyboardType,
       obscureText: obscure ?? false,
       maxLength: maxLength,
+      maxLines: lines ?? 1,
       decoration: InputDecoration(
         hintText: hint,
         prefixIcon: Icon(icon),
