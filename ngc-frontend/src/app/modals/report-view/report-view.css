@@ -1,0 +1,94 @@
+/* Contenedor del reporte */
+.report-header {
+    display: none;
+}
+
+.report-table {
+    font-size: 13px;
+}
+
+.report-table th {
+    white-space: nowrap;
+    background-color: #f1f3f5;
+}
+
+.report-table td {
+    vertical-align: middle;
+}
+
+/* Configuración exclusiva para impresión */
+@media print {
+
+    @page {
+        size: A4 landscape;
+        margin: 12mm;
+    }
+
+    body {
+        background: white !important;
+        font-size: 11px;
+    }
+
+    /* Ocultar todo el contenido de la página */
+    body * {
+        visibility: hidden !important;
+    }
+
+    /* Mostrar únicamente el reporte */
+    #printArea,
+    #printArea * {
+        visibility: visible !important;
+    }
+
+    #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    /* Mostrar cabecera al imprimir */
+    .report-header {
+        display: block !important;
+        margin-bottom: 20px;
+    }
+
+    .report-header h2 {
+        font-size: 20px;
+        margin-bottom: 5px;
+    }
+
+    .report-header p {
+        margin-bottom: 3px;
+    }
+
+    /* Tabla */
+    .report-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 10px;
+    }
+
+    .report-table th,
+    .report-table td {
+        border: 1px solid #000 !important;
+        padding: 5px !important;
+        color: #000 !important;
+        background: white !important;
+    }
+
+    .report-table thead {
+        display: table-header-group;
+    }
+
+    .report-table tr {
+        page-break-inside: avoid;
+    }
+
+    /* Evitar elementos innecesarios */
+    .no-print {
+        display: none !important;
+    }
+}

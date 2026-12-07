@@ -1,0 +1,56 @@
+<div class="modal-header no-print">
+    <h5 class="modal-title" id="reportModalLabel">
+        {{title}}
+    </h5>
+    <button type="button" class="btn-close close pull-right" aria-label="Close" (click)="modalRef.hide()">
+        <span aria-hidden="true" class="visually-hidden">&times;</span>
+    </button>
+</div>
+<div class="modal-body">
+    <!-- ÁREA QUE SE IMPRIMIRÁ -->
+    <div id="printArea">
+        <!-- CABECERA DE IMPRESIÓN -->
+        <div class="report-header">
+            <h2>REPORTE DE RUTAS</h2>
+            <p *ngIf="filters.start_date">
+                <strong>Periodo:</strong>
+                <span id="printPeriod">
+                    {{filters.start_date | date: 'dd/MM/yyyy'}}
+                    <span *ngIf="filters.end_date">
+                        - {{filters.end_date | date: 'dd/MM/yyyy'}}
+                    </span>
+                </span>
+            </p>
+            <p>
+                <strong>Fecha de impresión:</strong>
+                <span id="printDate"></span>
+            </p>
+            <hr>
+        </div>
+        <!-- TABLA -->
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped report-table" id="reportTable">
+                <thead>
+                    <tr>
+                        <th *ngFor="let column of columns">
+                            {{ column.label }}
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of data">
+                        <td *ngFor="let column of columns">
+                            {{ item[column.field] }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<!-- BOTONES DEL MODAL -->
+<div class="modal-footer no-print">
+    <button type="button" class="btn btn-dark" (click)="printReport()">
+        Imprimir reporte
+    </button>
+</div>

@@ -146,92 +146,52 @@
   <div class="rs-panel">
     <div class="rs-panel-header">
       <h5>Historial de reportes</h5>
-      <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#reportModal">
+      <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#reportModal" [disabled]="reportForm.invalid" (click)="getFunction()">
         <i class="fa-solid fa-plus me-1"></i> Generar reporte
       </button>
     </div>
 
-    <div class="d-flex flex-wrap gap-2 mb-3">
-      <select class="form-select" style="max-width:180px;">
-        <option selected>Tipo de reporte</option>
-        <option>Rutas</option>
-        <option>Incidencias</option>
-        <option>Usuarios</option>
-        <option>Acompañamiento</option>
-      </select>
-      <input type="date" class="form-control" style="max-width:170px;">
-      <input type="date" class="form-control" style="max-width:170px;">
+    <form #reportForm="ngForm">
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <select class="form-select" name="function" [(ngModel)]="filters.function" style="max-width:180px;" required>
+          <option [ngValue]="undefined">--SELECCIONE--</option>
+          <option *ngFor="let rt of report_types" [ngValue]="rt.function">{{rt.name | uppercase}}</option>
+        </select>
+        <input type="date" name="start_date" [(ngModel)]="filters.start_date" class="form-control" style="max-width:170px;">
+        <input type="date" name="end_date" [(ngModel)]="filters.end_date" class="form-control" style="max-width:170px;">
+      </div>
+    </form>
+    <div class="text-center mt-3" *ngIf="!reports.length">
+      <i class="fa fa-times text-danger fa-2x"></i><br>
+      No se tienen reportes generados
     </div>
-
-    <table class="rs-table">
+    <table class="rs-table" *ngIf="reports.length">
       <thead>
         <tr>
           <th>Nombre</th>
           <th>Tipo</th>
           <th>Rango</th>
-          <th>Generado por</th>
           <th>Fecha</th>
           <th class="text-end">Acciones</th>
         </tr>
       </thead>
       <tbody>
 
-        <tr>
-          <td class="fw-semibold text-dark">Resumen de rutas — Agosto</td>
-          <td><span class="rs-pill rs-pill-primary">Rutas</span></td>
-          <td class="text-secondary" style="font-size:.82rem;">01 – 31 ago 2026</td>
-          <td class="text-secondary" style="font-size:.82rem;">Jorge Mayo</td>
-          <td class="text-secondary" style="font-size:.82rem;">31 ago 2026</td>
+        <tr *ngFor="let r of reports">
+          <td class="fw-semibold text-dark">Reporte: {{getReportTypeName(r.function_name)}}<span *ngIf="r.params && r.params.p_start_date"> - {{r.params.p_start_date | date:'dd/MM/yyyy'}}<span *ngIf="r.params.p_end_date"> a {{r.params.p_end_date | date:'dd/MM/yyyy'}}</span></span></td>
+          <td><span class="rs-pill rs-pill-primary">{{getReportTypeName(r.function_name)}}</span></td>
+          <td class="text-secondary" style="font-size:.82rem;">{{r.params.p_start_date}} - {{r.params.p_end_date}}</td>
+          <td class="text-secondary" style="font-size:.82rem;">{{r.created_at | date: 'dd/MM/yyyy hh:mm a'}}</td>
           <td class="text-end">
-            <button class="btn btn-sm btn-outline-secondary me-1" title="Ver"><i class="fa-regular fa-eye"></i></button>
+            <button class="btn btn-sm btn-outline-secondary me-1" title="Ver" (click)="toggleReport(r)"><i class="fa-regular fa-eye"></i></button>
             <button class="btn btn-sm btn-outline-primary" title="Descargar"><i
                 class="fa-solid fa-file-arrow-down"></i></button>
           </td>
         </tr>
-
-        <tr>
-          <td class="fw-semibold text-dark">Incidencias críticas</td>
-          <td><span class="rs-pill rs-pill-danger">Incidencias</span></td>
-          <td class="text-secondary" style="font-size:.82rem;">15 – 21 ago 2026</td>
-          <td class="text-secondary" style="font-size:.82rem;">Rocío Vega</td>
-          <td class="text-secondary" style="font-size:.82rem;">22 ago 2026</td>
-          <td class="text-end">
-            <button class="btn btn-sm btn-outline-secondary me-1" title="Ver"><i class="fa-regular fa-eye"></i></button>
-            <button class="btn btn-sm btn-outline-primary" title="Descargar"><i
-                class="fa-solid fa-file-arrow-down"></i></button>
-          </td>
-        </tr>
-
-        <tr>
-          <td class="fw-semibold text-dark">Nuevos usuarios registrados</td>
-          <td><span class="rs-pill rs-pill-success">Usuarios</span></td>
-          <td class="text-secondary" style="font-size:.82rem;">01 – 15 ago 2026</td>
-          <td class="text-secondary" style="font-size:.82rem;">Jorge Mayo</td>
-          <td class="text-secondary" style="font-size:.82rem;">16 ago 2026</td>
-          <td class="text-end">
-            <button class="btn btn-sm btn-outline-secondary me-1" title="Ver"><i class="fa-regular fa-eye"></i></button>
-            <button class="btn btn-sm btn-outline-primary" title="Descargar"><i
-                class="fa-solid fa-file-arrow-down"></i></button>
-          </td>
-        </tr>
-
-        <tr>
-          <td class="fw-semibold text-dark">Tiempos de acompañamiento</td>
-          <td><span class="rs-pill rs-pill-neutral">Acompañamiento</span></td>
-          <td class="text-secondary" style="font-size:.82rem;">01 – 31 jul 2026</td>
-          <td class="text-secondary" style="font-size:.82rem;">Diego Farfán</td>
-          <td class="text-secondary" style="font-size:.82rem;">01 ago 2026</td>
-          <td class="text-end">
-            <button class="btn btn-sm btn-outline-secondary me-1" title="Ver"><i class="fa-regular fa-eye"></i></button>
-            <button class="btn btn-sm btn-outline-primary" title="Descargar"><i
-                class="fa-solid fa-file-arrow-down"></i></button>
-          </td>
-        </tr>
-
       </tbody>
     </table>
 
-    <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between pt-3 mt-2"
+    <!-- <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between pt-3 mt-2"
       style="border-top:1px solid var(--rs-gris-borde);">
       <span class="text-secondary small">Mostrando 1–4 de 37 reportes</span>
       <nav>
@@ -242,7 +202,7 @@
           <li class="page-item"><a class="page-link" href="#">Siguiente</a></li>
         </ul>
       </nav>
-    </div>
+    </div> -->
   </div>
 
   <div class="modal fade" id="reportModal" tabindex="-1" aria-hidden="true">
